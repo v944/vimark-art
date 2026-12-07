@@ -6,11 +6,15 @@ while the site never displays more than ~2560 px. This script backs the
 originals up outside the repo, converts them to WebP (q90, max edge
 2560), generates small JPEG previews for og:image, rewrites references
 in html/css/js/xml, and removes the originals from the working tree.
+References inside the minified living-illustration bundles carry no
+directory (`${assetBasePath}name.png`), so converted basenames are
+rewritten too when unambiguous; --apply/--rewrite-only/--verify finish
+by checking that every asset named in those bundles exists on disk.
 
 Usage:
     python scripts/optimize_images.py            # dry run: full report, no writes
     python scripts/optimize_images.py --apply    # backup + convert + rewrite + delete
-    python scripts/optimize_images.py --verify   # check every local image reference
+    python scripts/optimize_images.py --verify   # check image refs + bundle assets
 """
 from __future__ import annotations
 
@@ -46,6 +50,12 @@ REF_RES = [
     re.compile(r'(?:src|href|data-full|data-src)="([^"]+\.(?:jpg|jpeg|png|webp|gif))"', re.I),
     re.compile(r'url\(["\']?([^"\')]+\.(?:jpg|jpeg|png|webp))["\']?\)', re.I),
 ]
+ALL_IMG_PATTERNS = (*EXT_PATTERNS, "*.webp", "*.WEBP", "*.gif", "*.GIF")
+BUNDLE_JS_GLOB = "living-illustrations/*/assets/*.js"
+BUNDLE_TOKEN_RE = re.compile(
+    r"(?:[\w.-]+/)*[\w.-]+\.(?:png|webp|jpe?g|gif|mp3|ogg|wav)", re.I)
+BUNDLE_MIME_PREFIXES = ("image/", "video/", "audio/", "text/", "application/")
+BUNDLE_IGNORE = {"living-illustration.png"}  # save-as name, not a loaded asset
 
 
 def tracked_images() -> list[Path]:
@@ -90,6 +100,40 @@ def replacement(variant: str, new_rel: str) -> str:
     if variant.startswith(SITE):
         prefix, body = SITE, variant[len(SITE):]
     return prefix + (urllib.parse.quote(new_rel) if "%" in body else new_rel)
+
+
+def build_basename_subs(conv_map: dict[str, str]) -> tuple[tuple[re.Pattern, str], ...]:
+    """Substitutions for references that carry a bare filename, no directory.
+
+    The minified scene bundles build asset URLs as `${assetBasePath}name.png`,
+    which the full-path mapping never matches. Replace the basename itself,
+    but only when no other tracked image shares it (a same-named file that
+    stayed unconverted would otherwise get a broken reference).
+    """
+    res = subprocess.run(["git", "ls-files", "-z", *ALL_IMG_PATTERNS],
+                         capture_output=True, check=True, cwd=ROOT)
+    census: dict[str, list[str]] = {}
+    for s in res.stdout.decode().split("\0"):
+        if s:
+            census.setdefault(s.rpartition("/")[2].lower(), []).append(s)
+    subs = []
+    for old_rel, new_rel in conv_map.items():
+        base = old_rel.rpartition("/")[2]
+        new_base = new_rel.rpartition("/")[2]
+        clash = [s for s in census.get(base.lower(), [])
+                 if s != old_rel and conv_map.get(s, s).rpartition("/")[2] != new_base]
+        if clash:
+            print(f"  SKIP {base}: basename shared with {', '.join(clash)}"
+                  " — rewrite by hand")
+            continue
+        variants = dict.fromkeys(ext_case_variants(base), new_base)
+        if urllib.parse.quote(base) != base:
+            variants[urllib.parse.quote(base)] = urllib.parse.quote(new_base)
+        for old_v, new_v in variants.items():
+            if old_v != new_v:
+                subs.append((re.compile(
+                    r"(?<![\w./-])" + re.escape(old_v) + r"(?![\w.-])"), new_v))
+    return tuple(subs)
 
 
 def load_prepared(path: Path) -> Image.Image:
@@ -179,7 +223,8 @@ def cmd_dry_run() -> None:
           f"(saves {(total_old - total_new) / 1048576:.0f} MB)")
 
 
-def rewrite_text(text: str, og_map: dict[str, str], conv_map: dict[str, str]) -> str:
+def rewrite_text(text: str, og_map: dict[str, str], conv_map: dict[str, str],
+                 base_subs: tuple[tuple[re.Pattern, str], ...] = ()) -> str:
     def sub_og(m: re.Match) -> str:
         tag = m.group(0)
         for old_rel, new_rel in og_map.items():
@@ -193,6 +238,9 @@ def rewrite_text(text: str, og_map: dict[str, str], conv_map: dict[str, str]) ->
     for old, new in mapping.items():
         if old in text:
             text = text.replace(old, new)
+    for rx, new in base_subs:
+        if rx.search(text):
+            text = rx.sub(new, text)
     return text
 
 
@@ -243,13 +291,14 @@ def cmd_apply() -> None:
         print(f"  {rel.as_posix()}: {old / 1048576:.1f} -> {new / 1024:.0f} KB")
 
     print("Rewriting references ...")
+    base_subs = build_basename_subs(conv_map)
     changed = []
     for glob in TEXT_GLOBS:
         for f in ROOT.rglob(glob):
             if ".git" in f.parts:
                 continue
             text = f.read_text(encoding="utf-8", errors="replace")
-            new_text = rewrite_text(text, og_map, conv_map)
+            new_text = rewrite_text(text, og_map, conv_map, base_subs)
             if new_text != text:
                 f.write_text(new_text, encoding="utf-8", newline="")
                 changed.append(f.relative_to(ROOT).as_posix())
@@ -261,6 +310,12 @@ def cmd_apply() -> None:
     print(f"\nDone: {len(conv_map)} converted, "
           f"{total_old / 1048576:.0f} MB -> {total_new / 1048576:.0f} MB, "
           f"{len(og_map)} og previews, {len(changed)} refs files.")
+    problems = check_scene_bundles()
+    for p in problems:
+        print(f"  BUNDLE MISSING  {p}")
+    if problems:
+        sys.exit("Bundle asset check failed — fix references before committing.")
+    print("Bundle asset check: OK.")
 
 
 def cmd_rewrite_only() -> None:
@@ -281,13 +336,14 @@ def cmd_rewrite_only() -> None:
                 (ROOT / og_rel).write_bytes(encode_og(ROOT / rel))
             og_map[rel.as_posix()] = og_rel
 
+    base_subs = build_basename_subs(conv_map)
     changed = []
     for glob in TEXT_GLOBS:
         for f in ROOT.rglob(glob):
             if ".git" in f.parts:
                 continue
             text = f.read_text(encoding="utf-8", errors="replace")
-            new_text = rewrite_text(text, og_map, conv_map)
+            new_text = rewrite_text(text, og_map, conv_map, base_subs)
             if new_text != text:
                 f.write_text(new_text, encoding="utf-8", newline="")
                 changed.append(f.relative_to(ROOT).as_posix())
@@ -295,6 +351,45 @@ def cmd_rewrite_only() -> None:
         (ROOT / rel).unlink()
     print(f"rewrite-only: {len(conv_map)} originals removed, "
           f"{len(og_map)} og refs, {len(changed)} files updated.")
+    problems = check_scene_bundles()
+    for p in problems:
+        print(f"  BUNDLE MISSING  {p}")
+    if problems:
+        sys.exit("Bundle asset check failed — fix references before committing.")
+    print("Bundle asset check: OK.")
+
+
+def check_scene_bundles() -> list[str]:
+    """Media files named by the built scene bundles that are missing on disk.
+
+    Bundle asset URLs are built at runtime (`${assetBasePath}name.webp`,
+    `../audio/name.mp3`), so the markup-oriented checks never see them.
+    Relative tokens resolve against the page (document base) or the bundle
+    directory depending on how the bundle builds the final URL, so both
+    bases are accepted.
+    """
+    problems = []
+    for js in sorted(ROOT.glob(BUNDLE_JS_GLOB)):
+        on_disk = {f.name.lower(): f.name
+                   for f in js.parent.parent.rglob("*") if f.is_file()}
+        text = js.read_text(encoding="utf-8", errors="replace")
+        for token in sorted(set(BUNDLE_TOKEN_RE.findall(text))):
+            if (token.lower() in BUNDLE_IGNORE
+                    or token.lower().startswith(BUNDLE_MIME_PREFIXES)):
+                continue
+            if "/" in token:
+                rel = urllib.parse.unquote(token)
+                if not ((js.parent / rel).resolve().is_file()
+                        or (js.parent.parent / rel).resolve().is_file()):
+                    problems.append(f"{js.relative_to(ROOT).as_posix()} -> {token}")
+            else:
+                hit = on_disk.get(token.lower())
+                if hit is None:
+                    problems.append(f"{js.relative_to(ROOT).as_posix()} -> {token}")
+                elif hit != token:
+                    problems.append(
+                        f"{js.relative_to(ROOT).as_posix()} -> {token} (actual: {hit})")
+    return problems
 
 
 def cmd_verify() -> int:
@@ -353,7 +448,10 @@ def cmd_verify() -> int:
         print(f"  MISSING  {m}")
     for b in sorted(badcase):
         print(f"  CASE     {b}")
-    if not missing and not badcase:
+    bundle_problems = check_scene_bundles()
+    for p in bundle_problems:
+        print(f"  BUNDLE   {p}")
+    if not missing and not badcase and not bundle_problems:
         print("All references resolve.")
         return 0
     return 1
