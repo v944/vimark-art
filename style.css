@@ -483,13 +483,14 @@ img {
 
 @media (max-width: 800px) {
   #sidebar {
-    transform: translateX(-100%);
-    transition: transform 0.3s ease;
+    left: auto;
+    margin-left: -260px;
+    transition: margin-left 0.3s ease;
     width: 260px;
   }
 
   #sidebar.open {
-    transform: translateX(0);
+    margin-left: 0;
   }
 
   .mobile-toggle {
@@ -1724,41 +1725,15 @@ img {
 
 
 /* First-visit fullscreen hero effect */
-body.first-visit #sidebar {
-  transform: translateX(-100%);
-  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-body.first-visit #main {
-  margin-left: 0;
-  width: 100%;
-  transition: margin-left 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-body.first-visit .hero {
-  width: calc(100% + 90px);
-  margin-left: -45px;
-}
-
-body.first-visit.revealed #sidebar {
-  transform: translateX(0);
-}
-
-body.first-visit.revealed #main {
-  margin-left: 240px;
-  width: calc(100% - 240px);
-}
-
-/* Disable first-visit effect on mobile */
-@media (max-width: 768px) {
-  body.first-visit #sidebar,
-  body.first-visit.revealed #sidebar {
-    transform: none;
+@media (min-width: 801px) {
+  body.first-visit #sidebar {
+    left: auto;
+    margin-left: -240px;
+    transition: margin-left 0.6s cubic-bezier(0.4, 0, 0.2, 1);
   }
-  body.first-visit #main,
-  body.first-visit.revealed #main {
+
+  body.first-visit.revealed #sidebar {
     margin-left: 0;
-    width: 100%;
   }
 }
 
