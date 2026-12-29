@@ -1,36 +1,36 @@
-"""Reusable sidebar+footer frame matching vimark.art main site."""
+"""Reusable sidebar+footer frame matching vimark.art main site.
 
-def site_frame(base, is_ru, content_html, lang_switch_js):
-    """Generate full page frame with sidebar, footer, sticky contact, etc."""
-    nav_items_en = [
-        ('book-covers.html', 'Book Covers'),
-        ('book-illustrations.html', 'Book Illustrations'),
-        ('case-studies/hoebeke-sci-fi-series.html', 'Case Studies'),
-        ('services.html', 'Services'),
-        ('visual-stories.html', 'Visual Stories'),
-        ('about.html', 'About'),
-        ('contact.html', 'Contact'),
-        ('reviews.html', 'Reviews'),
-        ('faq.html', 'FAQ'),
-        ('blog/', 'Blog'),
-    ]
-    nav_items_ru = [
-        ('book-covers.html', 'Обложки книг'),
-        ('book-illustrations.html', 'Иллюстрации к книгам'),
-        ('case-studies/hoebeke-sci-fi-series.html', 'Кейсы'),
-        ('services.html', 'Услуги'),
-        ('visual-stories.html', 'Визуальные истории'),
-        ('about.html', 'Об авторе'),
-        ('contact.html', 'Контакты'),
-        ('reviews.html', 'Отзывы'),
-        ('faq.html', 'FAQ'),
-        ('blog/', 'Блог'),
-    ]
-    nav_items = nav_items_ru if is_ru else nav_items_en
-    nav_html = '\n'.join(f'          <li><a href="{base}{href}">{label}</a></li>' for href, label in nav_items)
+page_type:
+  'article' — blog article pages: sidebar nav Work/Services/About/Contact
+  'index'   — blog listing pages: same nav plus Blog
+"""
 
-    cta_text = 'Обсудить проект' if is_ru else 'Get a Free Quote'
-    cta_link = f'{base}contact.html'
+
+def site_frame(base, is_ru, content_html, lang_switch_js, page_type='article'):
+    if is_ru:
+        nav_items = [
+            ('Работы', '/ru/#work'),
+            ('Услуги', '../services.html'),
+            ('Обо мне', '../about.html'),
+        ]
+        if page_type == 'index':
+            nav_items.append(('Блог', '../blog/'))
+        nav_items.append(('Контакты', '../contact.html'))
+        cta_text = 'Обсудить проект'
+        cta_href = '/ru/contact.html'
+    else:
+        nav_items = [
+            ('Work', '/#work'),
+            ('Services', '../services.html'),
+            ('About', '../about.html'),
+        ]
+        if page_type == 'index':
+            nav_items.append(('Blog', '../blog/'))
+        nav_items.append(('Contact', '../contact.html'))
+        cta_text = 'Get a Free Quote'
+        cta_href = '/contact.html'
+
+    nav_html = '\n'.join(f'          <li><a href="{href}">{label}</a></li>' for label, href in nav_items)
 
     socials = [
         ('mailto:hello@vimark.art', 'Email',
@@ -49,46 +49,49 @@ def site_frame(base, is_ru, content_html, lang_switch_js):
     social_html += f'      <a href="https://www.behance.net/vimark" aria-label="Behance"><img src="{base}behance.png" alt="Behance" class="social-icon"></a>\n'
     social_html += f'      <a href="https://www.deviantart.com/vimark" aria-label="DeviantArt"><img src="{base}deviantart.png" alt="DeviantArt" class="social-icon"></a>'
 
-    footer_items_en = [
-        ('book-covers.html', 'Book Covers'),
-        ('book-illustrations.html', 'Book Illustrations'),
-        ('case-studies/hoebeke-sci-fi-series.html', 'Case Studies'),
-        ('services.html', 'Services'),
-        ('visual-stories.html', 'Visual Stories'),
-        ('about.html', 'About'),
-        ('contact.html', 'Contact'),
-        ('reviews.html', 'Reviews'),
-        ('faq.html', 'FAQ'),
-        ('blog/', 'Blog'),
-    ]
-    footer_items_ru = [
-        ('book-covers.html', 'Обложки книг'),
-        ('book-illustrations.html', 'Иллюстрации к книгам'),
-        ('case-studies/hoebeke-sci-fi-series.html', 'Кейсы'),
-        ('services.html', 'Услуги'),
-        ('visual-stories.html', 'Визуальные истории'),
-        ('about.html', 'Об авторе'),
-        ('contact.html', 'Контакты'),
-        ('reviews.html', 'Отзывы'),
-        ('faq.html', 'FAQ'),
-        ('blog/', 'Блог'),
-    ]
-    footer_items = footer_items_ru if is_ru else footer_items_en
-    footer_nav = ' ·\n      '.join(f'<a href="{base}{href}">{label}</a>' for href, label in footer_items)
-
-    footer_socials = [
-        ('https://reedsy.com/freelancers/maxim-m', 'Reedsy'),
-        ('https://www.behance.net/vimark', 'Behance'),
-        ('https://www.artstation.com/vimark', 'ArtStation'),
-        ('https://www.instagram.com/vimark_art/', 'Instagram'),
-        ('https://www.pinterest.com/vimark', 'Pinterest'),
-        ('https://www.deviantart.com/vimark', 'DeviantArt'),
-    ]
-    footer_social_html = ' ·\n      '.join(
-        f'<a href="{href}" target="_blank" rel="noopener">{label}</a>' for href, label in footer_socials
+    footer_socials = (
+        '        <a href="https://reedsy.com/freelancers/maxim-m" target="_blank" rel="noopener">Reedsy</a> ·\n'
+        '        <a href="https://www.behance.net/vimark" target="_blank" rel="noopener">Behance</a> ·\n'
+        '        <a href="https://www.artstation.com/vimark" target="_blank" rel="noopener">ArtStation</a> ·\n'
+        '        <a href="https://www.instagram.com/vimark_art/" target="_blank" rel="noopener">Instagram</a> ·\n'
+        '        <a href="https://www.pinterest.com/vimark" target="_blank" rel="noopener">Pinterest</a> ·\n'
+        '        <a href="https://www.deviantart.com/vimark" target="_blank" rel="noopener">DeviantArt</a>'
+        if is_ru else
+        '      <a href="https://reedsy.com/freelancers/maxim-m" target="_blank" rel="noopener">Reedsy</a> ·\n'
+        '      <a href="https://www.behance.net/vimark" target="_blank" rel="noopener">Behance</a> ·\n'
+        '      <a href="https://www.artstation.com/vimark" target="_blank" rel="noopener">ArtStation</a> ·\n'
+        '      <a href="https://www.instagram.com/vimark_art/" target="_blank" rel="noopener">Instagram</a> ·\n'
+        '      <a href="https://www.pinterest.com/vimark" target="_blank" rel="noopener">Pinterest</a> ·\n'
+        '      <a href="https://www.deviantart.com/vimark" target="_blank" rel="noopener">DeviantArt</a>'
     )
 
-    mobile_cta_text = 'Обсудить проект' if is_ru else 'Get a Free Quote'
+    if is_ru:
+        footer_html = f'''        <div class="footer-links">
+      <p>
+        <a href="/ru/#work">Работы</a> <a href="../services.html">Услуги</a> <a href="../about.html">Обо мне</a> <a href="../contact.html">Контакты</a> <a href="../book-covers.html">Обложки книг</a> <a href="../book-illustrations.html">Иллюстрации к книгам</a> <a href="../visual-stories.html">Визуальные истории</a> <a href="../case-studies/hoebeke-sci-fi-series.html">Кейсы</a> <a href="../reviews.html">Отзывы</a> <a href="../faq.html">FAQ</a> <a href="../blog/">Блог</a></p>
+      <p>
+{footer_socials}
+      </p>
+    </div>'''
+    else:
+        footer_html = f'''    <div class="footer-links">
+            <p>
+        <a href="/#work">Work</a> ·
+        <a href="../services.html">Services</a> ·
+        <a href="../about.html">About</a> ·
+        <a href="../contact.html">Contact</a> ·
+        <a href="../book-covers.html">Book Covers</a> ·
+        <a href="../book-illustrations.html">Illustrations</a> ·
+        <a href="../visual-stories.html">Visual Stories</a> ·
+        <a href="../case-studies/hoebeke-sci-fi-series.html">Case Studies</a> ·
+        <a href="../reviews.html">Reviews</a> ·
+        <a href="../faq.html">FAQ</a> ·
+      <a href="../blog/">Blog</a></p>
+      <p>
+{footer_socials}
+      </p>
+    </div>'''
+
     open_for = 'Open for commissions' if not is_ru else 'Открыт к заказам'
 
     return f'''<!DOCTYPE html>
@@ -117,18 +120,18 @@ def site_frame(base, is_ru, content_html, lang_switch_js):
     <aside id="sidebar">
       <header class="sidebar-header">
         <a href="{base}index.html"><img src="{base}Max Mitenkov.png" alt="Max Mitenkov" class="sidebar-photo" style="width: 100%; margin-bottom: 24px; opacity: 0.9;"></a>
-        <nav class="main-nav">
+                <nav class="main-nav">
         <ul>
 {nav_html}
         </ul>
       </nav>
-      <a href="{cta_link}" class="cta-button">{cta_text}</a>
+      <a href="{cta_href}" class="cta-button">{cta_text}</a>
       </header>
       <div class="social-links">
 {social_html}
     </div>
       <div class="commissions-status"><span class="status-dot"></span><span>{open_for}</span></div>
-      <a href="{base}index.html" class="logo-link"><img src="{base}vimark_logo.png" alt="Logo" style="width: 60px;"></a>
+      <a href="{base}index.html" class="logo-link"><img src="{base}vimark_logo.webp" alt="Logo" style="width: 60px;"></a>
     </aside>
 
     <button class="mobile-toggle">Menu</button>
@@ -140,13 +143,7 @@ def site_frame(base, is_ru, content_html, lang_switch_js):
 
           <footer class="site-footer">
     <span><b>©</b> Max Mitenkov, 2026.</span>
-    <div class="footer-links">
-      <p>
-      {footer_nav}</p>
-      <p>
-      {footer_social_html}
-      </p>
-    </div>
+{footer_html}
     <div class="lang-switch">
       <a href="#" id="lang-en" title="English"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30" width="24" height="12"><path fill="#012169" d="M0,0 h60 v30 h-60 z"/><path stroke="#fff" stroke-width="6" d="M0,0 L60,30 M60,0 L0,30"/><path stroke="#C8102E" stroke-width="4" d="M0,0 L60,30 M60,0 L0,30"/><path stroke="#fff" stroke-width="10" d="M30,0 v30 M0,15 h60"/><path stroke="#C8102E" stroke-width="6" d="M30,0 v30 M0,15 h60"/></svg></a>
       <a href="#" id="lang-ru" title="Русский"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30" width="24" height="12"><rect width="60" height="10" fill="#fff"/><rect y="10" width="60" height="10" fill="#0039A6"/><rect y="20" width="60" height="10" fill="#D52B1E"/></svg></a>
@@ -160,6 +157,6 @@ def site_frame(base, is_ru, content_html, lang_switch_js):
     </div>
   <button id="scrollTop" onclick="window.scrollTo({{top:0,behavior:'smooth'}})" aria-label="Back to top">↑</button>
   <script src="{base}script.js"></script>
-  <div class="mobile-cta"><a href="{cta_link}" class="cta-button">{mobile_cta_text}</a></div>
+  <div class="mobile-cta"><a href="{base}contact.html" class="cta-button">{cta_text}</a></div>
 </body>
 </html>'''

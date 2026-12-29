@@ -60,12 +60,28 @@ article_meta = {
         "desc_ru": "Полный гид по ценам на обложки книг в 2026: средняя стоимость по жанрам, что влияет на цену, бюджетный и премиум-сегменты, советы профессионала.",
         "reading_min": 8,
         "date": "2026-06-16"
+    },
+    "book_cover_design_2026_review": {
+        "slug": "book-cover-design-2026-review",
+        "slug_ru": "dizain-oblozhek-knig-2026-itogi-goda",
+        "title_en": "Book Cover Design in 2026: The Year in Review",
+        "title_ru": "Дизайн обложек книг в 2026 году: итоги года",
+        "desc_en": "A working illustrator's review of book cover design in 2026: the AI premade flood, 'no AI' briefs nearly quadrupling on Reedsy, type-led covers, painterly texture, and what's coming in 2027.",
+        "desc_ru": "Итоги 2026 года в дизайне обложек от практикующего иллюстратора: потоп ИИ-премейдов, рост запросов «без ИИ» почти вчетверо по данным Reedsy, типографика, живописная фактура и прогноз на 2027-й.",
+        "card_desc_en": "The year the market split: AI premades flooded the low end, \"no AI\" briefs nearly quadrupled on Reedsy, typography took the cover — and seven forecasts for 2027 land tomorrow.",
+        "card_desc_ru": "Итоги года в дизайне обложек: потоп ИИ-премейдов, запросы «без ИИ» выросли почти вчетверо по данным Reedsy, типографика завладела обложкой — а завтра семь прогнозов на 2027-й.",
+        "reading_min": 8,
+        "date": "2026-12-29"
     }
 }
 
 def read_md(path):
     with open(path, encoding="utf-8") as f:
         return f.read()
+
+def esc(text):
+    """Escape for HTML text/attributes; keep quotes as-is (safe inside double-quoted attrs)."""
+    return html_mod.escape(text, quote=False)
 
 def slugify(text):
     text = text.lower().strip()
@@ -157,7 +173,7 @@ def md_to_html_simple(md):
         
         # List items
         elif re.match(r'^(\d+\.|-)\s', stripped) and not in_table:
-            content = re.sub(r'^\d+\.\s*|-\s*', '', stripped)
+            content = re.sub(r'^\d+\.\s*|^-\s+', '', stripped)
             if not in_list:
                 html_lines.append('<ul>')
                 in_list = True
@@ -201,17 +217,17 @@ def extract_checklist(md):
 def build_article_html(md_text, lang, meta, base):
     """Build full HTML page for a blog article."""
     is_ru = lang == 'ru'
-    slug = meta[f'slug_ru'] if is_ru else meta['slug']
+    slug_en = meta['slug']
+    slug_ru = meta['slug_ru']
     title = meta[f'title_ru'] if is_ru else meta['title_en']
     desc = meta[f'desc_ru'] if is_ru else meta['desc_en']
     hero = HERO_NAME_RU if is_ru else HERO_NAME
     date_pub = meta['date']
     reading = meta['reading_min']
-    
-    page_url = f"{SITE_URL}/{lang}/blog/{slug}.html" if is_ru else f"{SITE_URL}/blog/{slug}.html"
-    alt_url = f"{SITE_URL}/ru/blog/{slug}.html" if not is_ru else f"{SITE_URL}/blog/{slug}.html"
-    hreflang_en = f"{SITE_URL}/blog/{slug}.html"
-    hreflang_ru = f"{SITE_URL}/ru/blog/{slug}.html"
+
+    page_url = f"{SITE_URL}/ru/blog/{slug_ru}.html" if is_ru else f"{SITE_URL}/blog/{slug_en}.html"
+    hreflang_en = f"{SITE_URL}/blog/{slug_en}.html"
+    hreflang_ru = f"{SITE_URL}/ru/blog/{slug_ru}.html"
     
     # Full blog mapping for hreflang JS
     blog_pairs = [
@@ -221,6 +237,7 @@ def build_article_html(md_text, lang, meta, base):
         ('/blog/how-to-choose-book-cover-illustrator.html', '/ru/blog/kak-vybrat-illyustratora-oblozhki.html'),
         ('/blog/book-cover-design-trends-2026.html', '/ru/blog/trendy-dizaina-oblozhek-2026.html'),
         ('/blog/how-much-does-a-book-cover-cost.html', '/ru/blog/skolko-stoit-oblozhka-knigi.html'),
+        ('/blog/book-cover-design-2026-review.html', '/ru/blog/dizain-oblozhek-knig-2026-itogi-goda.html'),
     ]
     all_pairs = list(blog_pairs) + [(r, e) for e, r in blog_pairs]
     blog_map_entries = ',\n    '.join(f'"{e}":"{r}"' for e, r in all_pairs)
@@ -254,7 +271,7 @@ def build_article_html(md_text, lang, meta, base):
             "name": "vimark",
             "logo": {
                 "@type": "ImageObject",
-                "url": f"{SITE_URL}/vimark_logo.png"
+                "url": f"{SITE_URL}/vimark_logo.webp"
             }
         },
         "mainEntityOfPage": {
@@ -270,8 +287,8 @@ def build_article_html(md_text, lang, meta, base):
     
     lang_switch_js = f'''(function(){{var p=location.pathname.replace(/\\\\/g,"/");var h=location.hash;if(p==="/"||p==="")p="/index.html";var i=p.indexOf("/ru/")!==-1;var e=document.getElementById("lang-en");var r=document.getElementById("lang-ru");var m={{{blog_map_entries}}};if(i){{e.href=(m[p]||p.replace("/ru/","/"))+h;r.href=p+h;}}else{{r.href=(m[p]||p.replace("/blog/","/ru/blog/"))+h;e.href=p+h;}}if(i){{r.classList.add("active");}}else{{e.classList.add("active");}}}})();'''
 
-    head_html = f'''<title>{html_mod.escape(title)} | Max Mitenkov</title>
-<meta name="description" content="{html_mod.escape(desc)}">
+    head_html = f'''<title>{esc(title)} | Max Mitenkov</title>
+<meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{page_url}">
 <link rel="alternate" hreflang="en" href="{hreflang_en}" />
 <link rel="alternate" hreflang="ru" href="{hreflang_ru}" />
@@ -279,16 +296,16 @@ def build_article_html(md_text, lang, meta, base):
 
 <meta property="og:type" content="article">
 <meta property="og:url" content="{page_url}">
-<meta property="og:title" content="{html_mod.escape(title)}">
-<meta property="og:description" content="{html_mod.escape(desc)}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
 <meta property="og:image" content="{SITE_URL}/thumbnails/STRONG/faceless2.webp">
 <meta property="og:image:width" content="600">
 <meta property="og:image:height" content="300">
 
 <meta property="twitter:card" content="summary_large_image">
 <meta property="twitter:url" content="{page_url}">
-<meta property="twitter:title" content="{html_mod.escape(title)}">
-<meta property="twitter:description" content="{html_mod.escape(desc)}">
+<meta property="twitter:title" content="{esc(title)}">
+<meta property="twitter:description" content="{esc(desc)}">
 <meta property="twitter:site" content="@vimark_art">
 <meta property="twitter:creator" content="@vimark_art">
 <meta property="article:published_time" content="{date_pub}">
@@ -301,7 +318,7 @@ def build_article_html(md_text, lang, meta, base):
     main_html = f'''    <article class="blog-article">
       <header class="blog-header">
         <p class="blog-meta">{date_pub} · {reading} min read</p>
-        <h1>{html_mod.escape(title)}</h1>
+        <h1>{esc(title)}</h1>
         <p class="blog-author">{author_line}</p>
       </header>
       
@@ -319,7 +336,7 @@ def build_article_html(md_text, lang, meta, base):
 
     return site_frame(base, is_ru,
         {'head': head_html, 'main': main_html},
-        lang_switch_js)
+        lang_switch_js, page_type='article')
 
 
 def build_index_html(lang, articles, base):
@@ -336,11 +353,11 @@ def build_index_html(lang, articles, base):
     for a in articles:
         slug = a['slug_ru'] if is_ru else a['slug']
         title_a = a[f'title_ru'] if is_ru else a['title_en']
-        desc_a = a[f'desc_ru'] if is_ru else a['desc_en']
+        desc_a = a.get('card_desc_ru', a['desc_ru']) if is_ru else a.get('card_desc_en', a['desc_en'])
         items.append(f'''    <article class="blog-card">
-      <h2><a href="{slug}.html">{html_mod.escape(title_a)}</a></h2>
+      <h2><a href="{slug}.html">{esc(title_a)}</a></h2>
       <p class="blog-card-meta">{a['date']} · {a['reading_min']} min</p>
-      <p>{html_mod.escape(desc_a)}</p>
+      <p>{esc(desc_a)}</p>
     </article>''')
     
     items_html = '\n'.join(items)
@@ -364,14 +381,14 @@ def build_index_html(lang, articles, base):
 
     return site_frame(base, is_ru,
         {'head': head_html, 'main': main_html},
-        lang_switch_js)
+        lang_switch_js, page_type='index')
 
 
 def main():
     blog_dir = 'D:/Concept_work/Vimark_art/blog'
     out_en = 'D:/Concept_work/Vimark_art/blog'
     out_ru = 'D:/Concept_work/Vimark_art/ru/blog'
-    
+
     files = [
         'blog_common_mistakes_bilingual.md',
         'blog_from_brief_to_final_bilingual.md',
@@ -379,39 +396,62 @@ def main():
         'Cover Design Trends 2026.md',
         'How Much Does a Book Cover Cost.md'
     ]
-    
+
+    # Articles kept as two separate single-language files (EN + RU)
+    paired_files = [
+        ('book-cover-design-2026-review.md', 'book-cover-design-2026-review-ru.md', 'book_cover_design_2026_review'),
+    ]
+
     articles = []
-    
+
     for fname in files:
         key = fname.replace('.md', '')
         meta = article_meta[key]
         articles.append(meta)
-        
+
         md_text = read_md(f'{blog_dir}/{fname}')
         ru_text, en_text = split_bilingual(md_text)
-        
+
         if ru_text and en_text:
-            en_html = build_article_html(en_text, 'en', meta, '../')
-            ru_html = build_article_html(ru_text, 'ru', meta, '../../')
-            
-            with open(f'{out_en}/{meta["slug"]}.html', 'w', encoding='utf-8') as f:
-                f.write(en_html)
-            with open(f'{out_ru}/{meta["slug_ru"]}.html', 'w', encoding='utf-8') as f:
-                f.write(ru_html)
-            
-            print(f'  {meta["slug"]}.html + {meta["slug_ru"]}.html')
-    
+            write_article_pair(en_text, ru_text, meta, out_en, out_ru)
+
+    for en_fname, ru_fname, key in paired_files:
+        meta = article_meta[key]
+
+        en_text = read_md(f'{blog_dir}/{en_fname}')
+        ru_text = read_md(f'{blog_dir}/{ru_fname}')
+        # The page template renders the title as h1 — drop the markdown duplicate
+        en_text = re.sub(r'^#\s.+?\n', '', en_text, count=1)
+        ru_text = re.sub(r'^#\s.+?\n', '', ru_text, count=1)
+
+        write_article_pair(en_text, ru_text, meta, out_en, out_ru)
+
+    # Newest article first on the index pages
+    articles = [article_meta[key] for _, _, key in paired_files] + articles
+
     # Generate index pages
     en_index = build_index_html('en', articles, '../')
     ru_index = build_index_html('ru', articles, '../../')
-    
+
     with open(f'{out_en}/index.html', 'w', encoding='utf-8') as f:
         f.write(en_index)
     with open(f'{out_ru}/index.html', 'w', encoding='utf-8') as f:
         f.write(ru_index)
-    
+
     print('  index.html + ru/blog/index.html')
     print('Done!')
+
+
+def write_article_pair(en_text, ru_text, meta, out_en, out_ru):
+    en_html = build_article_html(en_text, 'en', meta, '../')
+    ru_html = build_article_html(ru_text, 'ru', meta, '../../')
+
+    with open(f'{out_en}/{meta["slug"]}.html', 'w', encoding='utf-8') as f:
+        f.write(en_html)
+    with open(f'{out_ru}/{meta["slug_ru"]}.html', 'w', encoding='utf-8') as f:
+        f.write(ru_html)
+
+    print(f'  {meta["slug"]}.html + {meta["slug_ru"]}.html')
 
 
 if __name__ == '__main__':
