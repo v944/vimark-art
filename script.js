@@ -45,6 +45,8 @@
     }
 
     randomizeSection('book-illustrations', '.project-card', 3);
+    // Case Studies: 3 random cards out of the pool of published cases
+    randomizeSection('case-studies', '.project-card', 3);
     // Visual Stories: only cards explicitly marked as part of Series participate
     randomizeSection('comic', '.project-card.series-card', 3);
   })();
