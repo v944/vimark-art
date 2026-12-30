@@ -2198,6 +2198,18 @@ img {
   border-radius: 2px;
 }
 
+.case-image--natural img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.case-image--small img {
+  width: auto;
+  max-width: min(420px, 100%);
+  height: auto;
+}
+
 .case-image figcaption {
   font-size: 0.8rem;
   color: #888;
