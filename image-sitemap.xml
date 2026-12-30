@@ -3333,4 +3333,35 @@
       <image:title>The Lost Worlds of Conan Doyle, 2010 (2)</image:title>
     </image:image>
   </url>
+  <url>
+    <loc>https://vimark.art/case-studies/necropolis-matthew-correa-cover.html</loc>
+    <image:image>
+      <image:loc>https://vimark.art/case-studies/images/MC_5.5x8.5_280_cover.jpg</image:loc>
+      <image:title>Necropolis full-wrap cover</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://vimark.art/case-studies/images/MC_5.5x8.5_visual.jpg</image:loc>
+      <image:title>Necropolis text-free artwork</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://vimark.art/case-studies/images/Screenshot_sk2.jpg</image:loc>
+      <image:title>Necropolis layout sketch</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://vimark.art/case-studies/images/creatures_v1.jpg</image:loc>
+      <image:title>Necropolis creature study V1</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://vimark.art/case-studies/images/creatures_v2.jpg</image:loc>
+      <image:title>Necropolis creature study V2</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://vimark.art/case-studies/images/creatures_v3.jpg</image:loc>
+      <image:title>Necropolis creature study V3</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://vimark.art/case-studies/images/creatures_v4.jpg</image:loc>
+      <image:title>Necropolis creature study V4</image:title>
+    </image:image>
+  </url>
 </urlset>

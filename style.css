@@ -1336,6 +1336,13 @@ img {
   color: #666;
 }
 
+.project-card-info p {
+  font-size: 0.8rem;
+  color: #999;
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
 /* Project hero */
 .project-hero {
   width: 100%;
