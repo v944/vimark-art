@@ -3364,4 +3364,27 @@
       <image:title>Necropolis creature study V4</image:title>
     </image:image>
   </url>
+  <url>
+    <loc>https://vimark.art/case-studies/hoebeke-sci-fi-series.html</loc>
+    <image:image>
+      <image:loc>https://vimark.art/images/case-study/civilisations-cover.jpg</image:loc>
+      <image:title>Civilisations published cover</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://vimark.art/images/case-study/civilisations-art-illustration.jpg</image:loc>
+      <image:title>Civilisations interior illustration: Art and the Public</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://vimark.art/images/case-study/civilisations-food-illustration.jpg</image:loc>
+      <image:title>Civilisations interior illustration: Food and Shared Life</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://vimark.art/images/case-study/civilisations-leisure-illustration.jpg</image:loc>
+      <image:title>Civilisations interior illustration: Leisure and Spectacle</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://vimark.art/images/case-study/civilisations-media-illustration.jpg</image:loc>
+      <image:title>Civilisations interior illustration: Media and the Street</image:title>
+    </image:image>
+  </url>
 </urlset>
