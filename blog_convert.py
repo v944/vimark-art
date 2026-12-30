@@ -68,10 +68,22 @@ article_meta = {
         "title_ru": "Дизайн обложек книг в 2026 году: итоги года",
         "desc_en": "A working illustrator's review of book cover design in 2026: the AI premade flood, 'no AI' briefs nearly quadrupling on Reedsy, type-led covers, painterly texture, and what's coming in 2027.",
         "desc_ru": "Итоги 2026 года в дизайне обложек от практикующего иллюстратора: потоп ИИ-премейдов, рост запросов «без ИИ» почти вчетверо по данным Reedsy, типографика, живописная фактура и прогноз на 2027-й.",
-        "card_desc_en": "The year the market split: AI premades flooded the low end, \"no AI\" briefs nearly quadrupled on Reedsy, typography took the cover — and seven forecasts for 2027 land tomorrow.",
-        "card_desc_ru": "Итоги года в дизайне обложек: потоп ИИ-премейдов, запросы «без ИИ» выросли почти вчетверо по данным Reedsy, типографика завладела обложкой — а завтра семь прогнозов на 2027-й.",
+        "card_desc_en": "The year the market split: AI premades flooded the low end, \"no AI\" briefs nearly quadrupled on Reedsy, typography took the cover — and here are seven forecasts for 2027.",
+        "card_desc_ru": "Итоги года в дизайне обложек: потоп ИИ-премейдов, запросы «без ИИ» выросли почти вчетверо по данным Reedsy, типографика завладела обложкой — и семь прогнозов на 2027-й.",
         "reading_min": 8,
         "date": "2026-12-29"
+    },
+    "book_cover_design_2027_forecast": {
+        "slug": "book-cover-design-2027-forecast",
+        "slug_ru": "dizain-oblozhek-knig-2027-prognoz",
+        "title_en": "Book Cover Design in 2027: An Illustrator's Forecast",
+        "title_ru": "Дизайн обложек книг в 2027 году: прогноз иллюстратора",
+        "desc_en": "Seven forecasts for book cover design in 2027 from a working illustrator: the AI premade collapse, 'human-made' as a selling point, typography at its peak, series cover systems, square-first audio design, and AI disclosure as routine.",
+        "desc_ru": "Семь прогнозов на 2027 год в дизайне обложек от практикующего иллюстратора: крах рынка ИИ-премейдов, «сделано человеком» как аргумент продажи, пик типографики, системы обложек для серий, квадратный формат аудиокниг и рутинное декларирование ИИ.",
+        "card_desc_en": "Seven forecasts for 2027: AI premades become a commodity, \"human-made\" becomes the selling point, typography peaks, covers turn into series systems — and the specs don't move an inch.",
+        "card_desc_ru": "Семь прогнозов на 2027-й: ИИ-премейды становятся одноразовым товаром, «сделано человеком» — аргументом продажи, типографика на пике, обложки превращаются в системы, а спеки не двигаются.",
+        "reading_min": 9,
+        "date": "2026-12-30"
     }
 }
 
@@ -122,6 +134,7 @@ def md_to_html_simple(md):
     in_list = False
     in_table = False
     table_html = ""
+    table_needs_header = False
     in_blockquote = False
     
     for line in lines:
@@ -150,15 +163,17 @@ def md_to_html_simple(md):
         
         # Table
         elif '|' in stripped and stripped.startswith('|'):
+            if re.match(r'^[\s\|:\-]+$', stripped):
+                continue
             parts = [p.strip() for p in stripped.split('|')[1:-1]]
             if not in_table:
                 table_html = '<table>\n'
                 in_table = True
-            elif re.match(r'^[\s\|:\-]+$', stripped):
-                continue
+                table_needs_header = True
+            if table_needs_header:
+                table_html += '<tr>' + ''.join(f'<th>{inline_md(p)}</th>' for p in parts) + '</tr>\n'
+                table_needs_header = False
             else:
-                if not table_html.endswith('<tr>'):
-                    table_html += '<tr>'
                 table_html += '<tr>' + ''.join(f'<td>{inline_md(p)}</td>' for p in parts) + '</tr>\n'
         else:
             if in_table:
@@ -238,6 +253,7 @@ def build_article_html(md_text, lang, meta, base):
         ('/blog/book-cover-design-trends-2026.html', '/ru/blog/trendy-dizaina-oblozhek-2026.html'),
         ('/blog/how-much-does-a-book-cover-cost.html', '/ru/blog/skolko-stoit-oblozhka-knigi.html'),
         ('/blog/book-cover-design-2026-review.html', '/ru/blog/dizain-oblozhek-knig-2026-itogi-goda.html'),
+        ('/blog/book-cover-design-2027-forecast.html', '/ru/blog/dizain-oblozhek-knig-2027-prognoz.html'),
     ]
     all_pairs = list(blog_pairs) + [(r, e) for e, r in blog_pairs]
     blog_map_entries = ',\n    '.join(f'"{e}":"{r}"' for e, r in all_pairs)
@@ -400,6 +416,7 @@ def main():
     # Articles kept as two separate single-language files (EN + RU)
     paired_files = [
         ('book-cover-design-2026-review.md', 'book-cover-design-2026-review-ru.md', 'book_cover_design_2026_review'),
+        ('_nblog/book-cover-design-2027-forecast.md', '_nblog/book-cover-design-2027-forecast-ru.md', 'book_cover_design_2027_forecast'),
     ]
 
     articles = []
@@ -427,7 +444,7 @@ def main():
         write_article_pair(en_text, ru_text, meta, out_en, out_ru)
 
     # Newest article first on the index pages
-    articles = [article_meta[key] for _, _, key in paired_files] + articles
+    articles = [article_meta[key] for _, _, key in reversed(paired_files)] + articles
 
     # Generate index pages
     en_index = build_index_html('en', articles, '../')

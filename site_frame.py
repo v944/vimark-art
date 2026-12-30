@@ -1,8 +1,8 @@
 """Reusable sidebar+footer frame matching vimark.art main site.
 
 page_type:
-  'article' — blog article pages: sidebar nav Work/Services/About/Contact
-  'index'   — blog listing pages: same nav plus Blog
+  'article' — blog article pages
+  'index'   — blog listing pages
 """
 
 
@@ -12,9 +12,8 @@ def site_frame(base, is_ru, content_html, lang_switch_js, page_type='article'):
             ('Работы', '/ru/#work'),
             ('Услуги', '../services.html'),
             ('Обо мне', '../about.html'),
+            ('Блог', '../blog/'),
         ]
-        if page_type == 'index':
-            nav_items.append(('Блог', '../blog/'))
         nav_items.append(('Контакты', '../contact.html'))
         cta_text = 'Обсудить проект'
         cta_href = '/ru/contact.html'
@@ -23,9 +22,8 @@ def site_frame(base, is_ru, content_html, lang_switch_js, page_type='article'):
             ('Work', '/#work'),
             ('Services', '../services.html'),
             ('About', '../about.html'),
+            ('Blog', '../blog/'),
         ]
-        if page_type == 'index':
-            nav_items.append(('Blog', '../blog/'))
         nav_items.append(('Contact', '../contact.html'))
         cta_text = 'Get a Free Quote'
         cta_href = '/contact.html'

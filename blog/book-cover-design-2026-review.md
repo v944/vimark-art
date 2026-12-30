@@ -4,7 +4,7 @@ Book cover design in 2026 was the year the market split in two — visibly, and 
 
 I make covers for a living — HarperCollins, Hachette Livre, and Éditions Gallimard are among the publishers I've worked for — so this review is written from the working end of the year, not from a press release. Here's what 2026 actually did, and at the end, what's coming tomorrow.
 
-> **TL;DR — the year in five lines:** The AI premade flood hit the bottom of the market, and "no AI" briefs on Reedsy nearly quadrupled year-over-year. Custom typography took the cover — two of Reedsy's eight 2026 trends were type-led. Painterly, hand-made texture turned from a style into a signal. Neon pink and green was the palette of the year. And the specs didn't move an inch — KDP still wants 2,560 × 1,600 px for ebooks. Tomorrow: my seven forecasts for 2027.
+> **TL;DR — the year in five lines:** The AI premade flood hit the bottom of the market, and "no AI" briefs on Reedsy nearly quadrupled year-over-year. Custom typography took the cover — two of Reedsy's eight 2026 trends were type-led. Painterly, hand-made texture turned from a style into a signal. Neon pink and green was the palette of the year. And the specs didn't move an inch — KDP still wants 2,560 × 1,600 px for ebooks. Next: my seven forecasts for 2027.
 
 ## What happened to AI book covers in 2026?
 
@@ -24,7 +24,7 @@ Reedsy named eight looks for the year ([their list](https://reedsy.com/blog/book
 
 **The quieter currents.** "Glitch, melt, and pixel stretch" — distortion effects suggesting disrupted reality, heavy in sci-fi and psychological thrillers. "Ornate frames and gallery portraits" — the museum-distance look. And "sharp, intentional minimalism": one object, lots of air, a conceptual twist.
 
-**The open lane.** Reedsy's bonus observation deserves more than a footnote: conceptual covers remain, in their word, "remarkably underrepresented." A whole style with proven credibility and almost nobody working in it. Of everything on the list, that's the sentence I'd bet on for 2027 — more on that tomorrow.
+**The open lane.** Reedsy's bonus observation deserves more than a footnote: conceptual covers remain, in their word, "remarkably underrepresented." A whole style with proven credibility and almost nobody working in it. Of everything on the list, that's the sentence I'd bet on for 2027 — more on that in the forecast.
 
 ## What did 2026 change for authors and self-publishers?
 
@@ -48,8 +48,8 @@ On Amazon KDP, yes — AI-generated images, including cover art, must be declare
 **What was the color of the year for book covers?**
 Electric pink and acid green — chosen in part because the pair stays readable at thumbnail size and on low-quality screens.
 
-## Tomorrow: my 2027 forecast
+## Part two: my 2027 forecast
 
-This is part one of a short series. Tomorrow — December 30 — I'm publishing seven named forecasts for 2027: where the AI premade market lands, whether "human-made" turns into an explicit selling point, what happens to typography now that it owns the cover, and which parts of the craft don't move at all. And in the summer, part three: I'll come back to the forecasts and grade my own work, honestly, in public.
+This is part one of a short series. Part two is live: [Book Cover Design in 2027: An Illustrator's Forecast](https://vimark.art/blog/book-cover-design-2027-forecast.html) — seven named forecasts: where the AI premade market lands, whether "human-made" turns into an explicit selling point, what happens to typography now that it owns the cover, and which parts of the craft don't move at all. And in the summer, part three: I'll come back to the forecasts and grade my own work, honestly, in public.
 
-That's the plan. See you tomorrow.
+See you in the forecast.
